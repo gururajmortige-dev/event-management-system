@@ -1,0 +1,136 @@
+[
+  {
+    "id": "ev-101",
+    "title": "Global Tech & AI Summit 2026",
+    "category": "Technology",
+    "date": "2026-11-20",
+    "time": "10:00 AM",
+    "location": "Convention Center, Grand Hall (Silicon Valley)",
+    "capacity": 150,
+    "description": "Explore the frontier of Generative AI, autonomous agents, quantum computing, and ethical frameworks with global leaders and founders.",
+    "organizer": "TechNext Innovations",
+    "organizer_email": "hello@technext.org",
+    "accent_color": "#6366f1",
+    "created_at": "2026-10-15",
+    "attendees": [
+      {
+        "id": "att-101",
+        "name": "Alex Morgan",
+        "email": "alex.morgan@example.com",
+        "ticket_type": "VIP Pass",
+        "registered_at": "2026-10-15",
+        "notes": "Keynote speaker guest"
+      },
+      {
+        "id": "att-102",
+        "name": "Sarah Chen",
+        "email": "sarah.chen@techcorp.io",
+        "ticket_type": "Regular",
+        "registered_at": "2026-10-15",
+        "notes": "Interested in Agentic AI workshops"
+      },
+      {
+        "id": "att-103",
+        "name": "David Kumar",
+        "email": "dkumar@cloudlabs.dev",
+        "ticket_type": "Student",
+        "registered_at": "2026-10-15",
+        "notes": ""
+      }
+    ]
+  },
+  {
+    "id": "ev-102",
+    "title": "Neon Sunset Indie Music Festival",
+    "category": "Music & Arts",
+    "date": "2026-12-05",
+    "time": "05:00 PM",
+    "location": "Skyline Amphitheater, Waterfront Park",
+    "capacity": 80,
+    "description": "An evening of dreamy synth-wave, indie rock acoustics, gourmet food trucks, and laser light installations under the open sky.",
+    "organizer": "VibeHouse Collective",
+    "organizer_email": "booking@vibehouse.live",
+    "accent_color": "#ec4899",
+    "created_at": "2026-10-15",
+    "attendees": [
+      {
+        "id": "att-104",
+        "name": "Liam Vance",
+        "email": "liam.vance@musicfan.net",
+        "ticket_type": "Regular",
+        "registered_at": "2026-10-15",
+        "notes": "Bringing acoustic guitar"
+      },
+      {
+        "id": "att-105",
+        "name": "Elena Rostova",
+        "email": "elena.r@soundwave.fm",
+        "ticket_type": "VIP Pass",
+        "registered_at": "2026-10-15",
+        "notes": "Press badge requested"
+      }
+    ]
+  },
+  {
+    "id": "ev-103",
+    "title": "Design Systems & UI/UX Masterclass",
+    "category": "Design",
+    "date": "2026-10-28",
+    "time": "02:00 PM",
+    "location": "Virtual Hub / Design Studio B",
+    "capacity": 45,
+    "description": "Hands-on workshop detailing component tokens, fluid responsive layouts, micro-interactions, and accessibility standards for modern web applications.",
+    "organizer": "PixelCraft Academy",
+    "organizer_email": "mentor@pixelcraft.studio",
+    "accent_color": "#06b6d4",
+    "created_at": "2026-10-15",
+    "attendees": [
+      {
+        "id": "att-106",
+        "name": "Marcus Wright",
+        "email": "marcus.w@productcraft.design",
+        "ticket_type": "Regular",
+        "registered_at": "2026-10-15",
+        "notes": "Figma power user"
+      },
+      {
+        "id": "att-e5a457",
+        "name": "Mehul Chandrakar",
+        "email": "mehul.chandrakar24@pcu.edu.in",
+        "ticket_type": "VIP Pass",
+        "registered_at": "2026-10-15 13:45",
+        "notes": "na"
+      }
+    ]
+  },
+  {
+    "id": "ev-104",
+    "title": "Green Earth Climate & Clean Energy Expo",
+    "category": "Sustainability",
+    "date": "2026-11-12",
+    "time": "09:30 AM",
+    "location": "Eco Pavilion, Green Gardens",
+    "capacity": 100,
+    "description": "Showcasing next-generation solar tech, battery breakthroughs, circular economy startups, and grassroots community green initiatives.",
+    "organizer": "EarthFirst Initiative",
+    "organizer_email": "action@earthfirst.earth",
+    "accent_color": "#10b981",
+    "created_at": "2026-10-15",
+    "attendees": []
+  },
+  {
+    "id": "ev-124215",
+    "title": "Japanese Program PCCOE",
+    "category": "Cultural",
+    "date": "2026-10-16",
+    "time": "10:00 AM",
+    "location": "PCCOE, Akurdi",
+    "capacity": 50,
+    "description": "A program to be held with student association to get people (specially students) know about japanese culture, language, traditions, etc.",
+    "organizer": "PCCOE student association",
+    "organizer_email": "pccoe.jp@pccoe.edu.in",
+    "accent_color": "#ec4899",
+    "created_at": "2026-10-15",
+    "attendees": []
+  }
+]

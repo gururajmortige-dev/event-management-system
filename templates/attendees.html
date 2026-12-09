@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Attendee Directory | EventPulse{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header-flex">
+    <div>
+      <span class="badge badge-primary"><i class="fa-solid fa-users"></i> Master Roster</span>
+      <h1 class="page-title">Global Attendee Directory</h1>
+      <p class="text-muted">Explore and manage registrations across all scheduled events on this server.</p>
+    </div>
+
+    <div class="page-actions">
+      <a href="{{ url_for('export_all_attendees_csv') }}" class="btn btn-outline">
+        <i class="fa-solid fa-file-csv"></i> Download Master CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="controls-section glass-panel mt-3">
+    <form method="GET" action="{{ url_for('all_attendees') }}" class="search-form" id="attendees-filter-form">
+      <div class="search-input-group">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          name="q" 
+          value="{{ query }}" 
+          placeholder="Search attendee name, email, or event title..." 
+          class="form-control form-control-search"
+        >
+        {% if query %}
+          <a href="{{ url_for('all_attendees', event_id=selected_event) }}" class="search-clear-btn" title="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="filter-select-group">
+        <select name="event_id" class="form-control" id="event-filter-select">
+          <option value="">All Events ({{ events|length }})</option>
+          {% for ev in events %}
+            <option value="{{ ev.id }}" {% if selected_event == ev.id %}selected{% endif %}>
+              {{ ev.title }} ({{ ev.attendees|length }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+  </div>
+
+  <!-- Attendees Table Section -->
+  <div class="content-block glass-panel mt-4">
+    <div class="block-header-flex">
+      <h3 class="block-title">Registered Guests</h3>
+      <span class="text-muted">{{ attendees|length }} results</span>
+    </div>
+
+    {% if attendees %}
+      <div class="table-responsive">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Attendee</th>
+              <th>Event</th>
+              <th>Pass Type</th>
+              <th>Registration Time</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for att in attendees %}
+              <tr>
+                <td>
+                  <div class="attendee-cell">
+                    <div class="avatar-circle">
+                      {{ att.name[:2]|upper }}
+                    </div>
+                    <div>
+                      <div class="attendee-name">{{ att.name }}</div>
+                      <div class="attendee-email text-muted">{{ att.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <a href="{{ url_for('event_detail', event_id=att.event_id) }}" class="event-table-link">
+                    <strong>{{ att.event_title }}</strong>
+                    <div class="text-muted text-xs"><i class="fa-regular fa-calendar"></i> {{ att.event_date }}</div>
+                  </a>
+                </td>
+                <td>
+                  <span class="ticket-tag tag-{{ att.ticket_type|lower|replace(' ', '-') }}">
+                    {{ att.ticket_type }}
+                  </span>
+                </td>
+                <td class="text-muted text-sm">
+                  {{ att.registered_at }}
+                </td>
+                <td>
+                  <a href="{{ url_for('event_detail', event_id=att.event_id) }}" class="btn btn-sm btn-outline">
+                    View Event
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-substate">
+        <i class="fa-regular fa-folder-open"></i>
+        <p>No attendees found matching your current filter.</p>
+        {% if query or selected_event %}
+          <a href="{{ url_for('all_attendees') }}" class="btn btn-outline btn-sm mt-2">Reset Filters</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

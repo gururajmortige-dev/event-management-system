@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sleek, modern local Event Management System built with Flask">
+  <title>{% block title %}Event Pulse - Modern Event Manager{% endblock %}</title>
+  
+  <!-- Modern Typography (Inter & Outfit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Ambient background glow effects -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="brand-logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="brand-name">Event<span class="gradient-text">Pulse</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+          <i class="fa-solid fa-compass"></i> Discover Events
+        </a>
+        <a href="{{ url_for('all_attendees') }}" class="nav-link {% if request.endpoint == 'all_attendees' %}active{% endif %}">
+          <i class="fa-solid fa-users"></i> Attendees
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('create_event') }}" class="btn btn-primary btn-glow">
+          <i class="fa-solid fa-plus"></i>
+          <span>Create Event</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages / Toast Container -->
+  <div class="toast-container" id="toast-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast toast-{{ category }} animate-slide-in">
+            <div class="toast-icon">
+              {% if category == 'success' %}
+                <i class="fa-solid fa-circle-check"></i>
+              {% elif category == 'error' %}
+                <i class="fa-solid fa-circle-exclamation"></i>
+              {% else %}
+                <i class="fa-solid fa-circle-info"></i>
+              {% endif %}
+            </div>
+            <div class="toast-message">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Close notification">&times;</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content Block -->
+  <main class="main-wrapper">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Modern Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <div class="logo-icon sm">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <span class="brand-name">Event<span class="gradient-text">Pulse</span></span>
+        <p class="footer-desc">A fast, local-first event management & registration hub designed with Flask.</p>
+      </div>
+
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <a href="{{ url_for('home') }}">Browse Events</a>
+        <a href="{{ url_for('create_event') }}">Add New Event</a>
+        <a href="{{ url_for('all_attendees') }}">Directory</a>
+      </div>
+
+      <div class="footer-settings">
+        <h4>Local Server Controls</h4>
+        <p class="text-muted">Storage: <span class="badge badge-subtle">data/events.json</span></p>
+        <form action="{{ url_for('reset_demo') }}" method="POST" 
+              class="confirm-delete-form"
+              data-confirm-message="Reset all events and attendees back to default sample data?">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="fa-solid fa-rotate-left"></i> Reset Demo Data
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 EventPulse Local Server. Crafted for high performance & clean code.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

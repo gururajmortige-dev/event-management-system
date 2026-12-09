@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Event: {{ event.title }}{% else %}Create New Event{% endif %} | EventPulse{% endblock %}
+
+{% block content %}
+<div class="container form-container">
+  <div class="form-header-row">
+    <a href="{% if is_edit %}{{ url_for('event_detail', event_id=event_id) }}{% else %}{{ url_for('home') }}{% endif %}" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i> Cancel & Return
+    </a>
+  </div>
+
+  <div class="form-card glass-panel">
+    <div class="form-title-banner">
+      <div class="logo-icon">
+        <i class="fa-solid {% if is_edit %}fa-pen-ruler{% else %}fa-calendar-plus{% endif %}"></i>
+      </div>
+      <div>
+        <h1 class="form-title">{% if is_edit %}Update Event Details{% else %}Schedule a New Event{% endif %}</h1>
+        <p class="text-muted">Configure your event parameters, seating limits, and branding aesthetics.</p>
+      </div>
+    </div>
+
+    <form method="POST" action="{% if is_edit %}{{ url_for('edit_event', event_id=event_id) }}{% else %}{{ url_for('create_event') }}{% endif %}" class="modern-form">
+      <!-- Section 1: Basic Information -->
+      <div class="form-section-title">
+        <i class="fa-solid fa-circle-info"></i> Event Details
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Event Title <span class="req">*</span></label>
+        <input 
+          type="text" 
+          name="title" 
+          value="{{ event.title or '' }}" 
+          class="form-control" 
+          placeholder="e.g. AI & Robotics Spring Summit 2026" 
+          required
+        >
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <input 
+            type="text" 
+            name="category" 
+            list="category-suggestions" 
+            value="{{ event.category or 'Technology' }}" 
+            class="form-control" 
+            placeholder="Type or pick category"
+          >
+          <datalist id="category-suggestions">
+            <option value="Technology"></option>
+            <option value="Music & Arts"></option>
+            <option value="Design"></option>
+            <option value="Workshop"></option>
+            <option value="Sustainability"></option>
+            <option value="Networking"></option>
+            <option value="Conference"></option>
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Maximum Capacity <span class="req">*</span></label>
+          <input 
+            type="number" 
+            name="capacity" 
+            min="1" 
+            max="10000" 
+            value="{{ event.capacity or 50 }}" 
+            class="form-control" 
+            required
+          >
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Date <span class="req">*</span></label>
+          <input 
+            type="date" 
+            name="date" 
+            value="{{ event.date or '' }}" 
+            class="form-control" 
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Time / Schedule</label>
+          <input 
+            type="text" 
+            name="time" 
+            value="{{ event.time or '10:00 AM' }}" 
+            class="form-control" 
+            placeholder="e.g. 10:00 AM - 04:00 PM"
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Location / Venue <span class="req">*</span></label>
+        <input 
+          type="text" 
+          name="location" 
+          value="{{ event.location or '' }}" 
+          class="form-control" 
+          placeholder="e.g. Skyline Convention Hall or Zoom Webinar link" 
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description & Agenda</label>
+        <textarea 
+          name="description" 
+          rows="4" 
+          class="form-control" 
+          placeholder="Provide highlights, special guests, what attendees should bring..."
+        >{{ event.description or '' }}</textarea>
+      </div>
+
+      <!-- Section 2: Branding & Organizer -->
+      <div class="form-section-title mt-4">
+        <i class="fa-solid fa-palette"></i> Branding & Organizer Details
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">Organizer Name / Team</label>
+          <input 
+            type="text" 
+            name="organizer" 
+            value="{{ event.organizer or 'Event Host Team' }}" 
+            class="form-control" 
+            placeholder="e.g. DevCircle Community"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Organizer Contact Email</label>
+          <input 
+            type="email" 
+            name="organizer_email" 
+            value="{{ event.organizer_email or '' }}" 
+            class="form-control" 
+            placeholder="contact@organizer.org"
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Accent Theme Color</label>
+        <div class="color-picker-row">
+          <input 
+            type="color" 
+            name="accent_color" 
+            id="accent_color" 
+            value="{{ event.accent_color or '#6366f1' }}" 
+            class="form-control form-control-color"
+          >
+          <div class="preset-colors">
+            <button type="button" class="color-swatch" data-color="#6366f1" title="Indigo"></button>
+            <button type="button" class="color-swatch" data-color="#ec4899" title="Pink"></button>
+            <button type="button" class="color-swatch" data-color="#06b6d4" title="Cyan"></button>
+            <button type="button" class="color-swatch" data-color="#10b981" title="Emerald"></button>
+            <button type="button" class="color-swatch" data-color="#f59e0b" title="Amber"></button>
+            <button type="button" class="color-swatch" data-color="#8b5cf6" title="Violet"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Actions -->
+      <div class="form-actions mt-4">
+        <a href="{% if is_edit %}{{ url_for('event_detail', event_id=event_id) }}{% else %}{{ url_for('home') }}{% endif %}" class="btn btn-outline">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary btn-glow">
+          <i class="fa-solid fa-floppy-disk"></i> {% if is_edit %}Save Changes{% else %}Publish Event{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

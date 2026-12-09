@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard & Events | EventPulse{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Hero & Metric Stats Header -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="badge badge-pill badge-primary">
+        <i class="fa-solid fa-sparkles"></i> Local Event Management Hub
+      </span>
+      <h1 class="hero-title">Experience & Organize <span class="gradient-text">Exceptional Events</span></h1>
+      <p class="hero-subtitle">
+        Manage capacities, track registrations in real-time, generate digital passes, and export attendee rosters — effortlessly on your local server.
+      </p>
+    </div>
+
+    <!-- Quick Stat Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-purple">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="stat-data">
+          <span class="stat-num">{{ stats.total_events }}</span>
+          <span class="stat-label">Total Events</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-blue">
+          <i class="fa-solid fa-user-group"></i>
+        </div>
+        <div class="stat-data">
+          <span class="stat-num">{{ stats.total_attendees }}</span>
+          <span class="stat-label">Registrations</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-emerald">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="stat-data">
+          <span class="stat-num">{{ stats.upcoming_count }}</span>
+          <span class="stat-label">Upcoming</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper icon-amber">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="stat-data">
+          <span class="stat-num">{{ stats.occupancy_rate }}%</span>
+          <span class="stat-label">Seat Fill Rate</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search Control Panel -->
+  <section class="controls-section glass-panel">
+    <form method="GET" action="{{ url_for('home') }}" class="search-form" id="filter-form">
+      <!-- Search Input -->
+      <div class="search-input-group">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          name="q" 
+          value="{{ query }}" 
+          placeholder="Search by title, venue, organizer..." 
+          id="search-input"
+          class="form-control form-control-search"
+        >
+        {% if query %}
+          <a href="{{ url_for('home', category=selected_category, status=status_filter) }}" class="search-clear-btn" title="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </a>
+        {% endif %}
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="filter-tabs">
+        <a href="{{ url_for('home', q=query, category=selected_category, status='all') }}" 
+           class="tab-btn {% if status_filter == 'all' %}active{% endif %}">
+          All ({{ stats.total_events }})
+        </a>
+        <a href="{{ url_for('home', q=query, category=selected_category, status='upcoming') }}" 
+           class="tab-btn {% if status_filter == 'upcoming' %}active{% endif %}">
+          Upcoming ({{ stats.upcoming_count }})
+        </a>
+        <a href="{{ url_for('home', q=query, category=selected_category, status='past') }}" 
+           class="tab-btn {% if status_filter == 'past' %}active{% endif %}">
+          Past ({{ stats.past_count }})
+        </a>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="category-pills">
+        <a href="{{ url_for('home', q=query, status=status_filter) }}" 
+           class="pill-btn {% if not selected_category %}active{% endif %}">
+          All Categories
+        </a>
+        {% for cat in categories %}
+          <a href="{{ url_for('home', q=query, category=cat, status=status_filter) }}" 
+             class="pill-btn {% if selected_category == cat %}active{% endif %}">
+            {{ cat }}
+          </a>
+        {% endfor %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Events Listing Grid -->
+  <section class="events-section">
+    <div class="section-header">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Events Catalog</h2>
+        <span class="text-muted">Showing {{ events|length }} event{% if events|length != 1 %}s{% endif %}</span>
+      </div>
+      
+      <div class="view-toggles">
+        <button class="view-btn active" id="grid-view-btn" title="Grid View">
+          <i class="fa-solid fa-grip"></i>
+        </button>
+        <button class="view-btn" id="list-view-btn" title="List View">
+          <i class="fa-solid fa-list"></i>
+        </button>
+      </div>
+    </div>
+
+    {% if events %}
+      <div class="events-grid" id="events-container">
+        {% for e in events %}
+          {% set att_count = e.attendees|length %}
+          {% set capacity = e.capacity %}
+          {% set fill_pct = (att_count / capacity * 100)|round|int if capacity > 0 else 0 %}
+          {% set is_sold_out = att_count >= capacity %}
+          {% set is_past = e.date < today_str %}
+
+          <article class="event-card glass-panel {% if is_past %}is-past-event{% endif %}" data-category="{{ e.category }}">
+            <!-- Card Header Color Band -->
+            <div class="card-banner" data-accent="{{ e.accent_color or '#6366f1' }}">
+              <span class="card-category-badge">
+                {{ e.category }}
+              </span>
+              
+              {% if is_sold_out %}
+                <span class="status-badge sold-out">
+                  <i class="fa-solid fa-lock"></i> Sold Out
+                </span>
+              {% elif is_past %}
+                <span class="status-badge past">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Concluded
+                </span>
+              {% elif fill_pct >= 80 %}
+                <span class="status-badge filling">
+                  <i class="fa-solid fa-fire"></i> Filling Fast
+                </span>
+              {% else %}
+                <span class="status-badge open">
+                  <i class="fa-solid fa-door-open"></i> Open
+                </span>
+              {% endif %}
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <div class="card-date-row">
+                <div class="date-chip">
+                  <i class="fa-regular fa-calendar"></i>
+                  <span>{{ e.date }}</span>
+                </div>
+                <div class="time-chip">
+                  <i class="fa-regular fa-clock"></i>
+                  <span>{{ e.time or '10:00 AM' }}</span>
+                </div>
+              </div>
+
+              <h3 class="card-title">
+                <a href="{{ url_for('event_detail', event_id=e.id) }}">{{ e.title }}</a>
+              </h3>
+
+              <div class="card-venue">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>{{ e.location }}</span>
+              </div>
+
+              <p class="card-desc">
+                {{ e.description or 'Join us for this exciting local gathering. Secure your spot now!' }}
+              </p>
+
+              <!-- Capacity Progress Bar -->
+              <div class="capacity-box">
+                <div class="capacity-labels">
+                  <span class="capacity-text">
+                    <strong>{{ att_count }}</strong> / {{ capacity }} Spots Reserved
+                  </span>
+                  <span class="capacity-pct">{{ fill_pct }}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill {% if is_sold_out %}bar-full{% elif fill_pct > 75 %}bar-high{% else %}bar-normal{% endif %}" 
+                       data-width="{{ [fill_pct, 100]|min }}"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="card-footer">
+              <a href="{{ url_for('event_detail', event_id=e.id) }}" class="btn btn-sm btn-outline">
+                <i class="fa-regular fa-eye"></i> View Details
+              </a>
+
+              {% if not is_sold_out and not is_past %}
+                <button type="button" class="btn btn-sm btn-primary open-quick-rsvp-btn" 
+                        data-event-id="{{ e.id|e }}" 
+                        data-event-title="{{ e.title|e }}">
+                  <i class="fa-solid fa-ticket"></i> RSVP Now
+                </button>
+              {% else %}
+                <a href="{{ url_for('event_detail', event_id=e.id) }}" class="btn btn-sm btn-disabled">
+                  {% if is_past %}View Archive{% else %}Waitlist / Full{% endif %}
+                </a>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Empty State -->
+      <div class="empty-state glass-panel">
+        <div class="empty-icon">
+          <i class="fa-regular fa-calendar-xmark"></i>
+        </div>
+        <h3>No Events Found</h3>
+        <p class="text-muted">
+          {% if query or selected_category or status_filter != 'all' %}
+            No events match your current filter settings. Try clearing the search or category filters.
+          {% else %}
+            You haven't added any events yet. Create your first event to kick off registration!
+          {% endif %}
+        </p>
+        <div class="empty-actions">
+          {% if query or selected_category or status_filter != 'all' %}
+            <a href="{{ url_for('home') }}" class="btn btn-outline">Clear All Filters</a>
+          {% endif %}
+          <a href="{{ url_for('create_event') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Create New Event
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Quick RSVP Modal -->
+<div class="modal-backdrop" id="quick-rsvp-modal">
+  <div class="modal-dialog glass-panel animate-scale-up">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <span class="badge badge-primary">Quick Registration</span>
+        <h3 id="modal-event-title">Reserve Spot</h3>
+      </div>
+      <button class="modal-close-btn" id="close-modal-btn">&times;</button>
+    </div>
+
+    <form id="quick-rsvp-form" method="POST" action="">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Full Name <span class="req">*</span></label>
+          <input type="text" name="name" class="form-control" placeholder="e.g. Maya Patel" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address <span class="req">*</span></label>
+          <input type="email" name="email" class="form-control" placeholder="maya.patel@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ticket Category</label>
+          <select name="ticket_type" class="form-control">
+            <option value="Regular">Regular Pass</option>
+            <option value="VIP Pass">VIP Priority Pass</option>
+            <option value="Student">Student Discount</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes / Dietary / Preferences (Optional)</label>
+          <input type="text" name="notes" class="form-control" placeholder="e.g. Needs sign-language support or dietary notes">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="modal-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-check"></i> Confirm Registration
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
